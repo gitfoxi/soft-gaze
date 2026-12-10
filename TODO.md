@@ -13,3 +13,4 @@ Later:
 - [ ] Keep unknown keys in `config.json` when toggling Chime
 - [ ] Stay black if a scene's web page crashes
 - [ ] Two hook installs in the same second share a backup name
+- [ ] Not tried live yet: nudges from a real SSH machine, and the nudge when Claude stops on an error
