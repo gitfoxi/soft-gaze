@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>leaves-veined</title>
+<!-- Small leaves with pale veins. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+  img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75); }
+</style>
+<img src="images/leaves-veined.jpg" alt="">
+<script>
+  // Mirrored half the time.
+  if ((window.softGaze?.seed ?? 1) % 2 === 0) document.querySelector("img").style.transform = "scaleX(-1)";
+</script>

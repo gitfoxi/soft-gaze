@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>drift</title>
+<!-- Large soft shapes, moving almost too slowly to notice. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #shapes { position: fixed; inset: 0; background: #2c3440; }
+  .shape { position: absolute; width: 90vw; height: 90vw; will-change: transform; }
+</style>
+<div id="shapes"></div>
+<canvas></canvas>
+<script>
+  // Random numbers that repeat for the same seed, so both displays match.
+  let state = (window.softGaze?.seed ?? 1) >>> 0;
+  function random() {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  const colors = ["62 92 112", "96 72 112", "58 104 98", "112 82 78", "72 76 118"];
+  const start = random() * colors.length | 0;
+  for (let i = 0; i < 5; i++) {
+    const shape = document.createElement("div");
+    shape.className = "shape";
+    const color = colors[(start + i) % colors.length];
+    shape.style.background = `radial-gradient(closest-side, rgb(${color} / .8), rgb(${color} / .35) 50%, rgb(${color} / 0))`;
+    shape.style.left = `${random() * 100 - 45}vw`;
+    shape.style.top = `${random() * 100 - 45}vh`;
+    document.getElementById("shapes").append(shape);
+    const move = () => `translate(${random() * 50 - 25}vw, ${random() * 50 - 25}vh)`;
+    const first = move(), seconds = 90 + random() * 90;
+    shape.animate([{ transform: first }, { transform: move() }, { transform: move() }, { transform: first }],
+      { duration: seconds * 1000, iterations: Infinity, easing: "linear" });
+  }
+  // A still veil of fine noise hides the steps in the gradients.
+  const canvas = document.querySelector("canvas");
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const context = canvas.getContext("2d"), image = context.createImageData(canvas.width, canvas.height);
+  for (let i = 0; i < image.data.length; i += 4) {
+    image.data.fill(random() < 0.5 ? 0 : 255, i, i + 3);
+    image.data[i + 3] = random() * 8;
+  }
+  context.putImageData(image, 0, 0);
+</script>

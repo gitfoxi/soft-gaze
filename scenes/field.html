@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>field</title>
+<!-- A plain, soft color field: close hues in very wide gradients. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+</style>
+<canvas></canvas>
+<script>
+  // Random numbers that repeat for the same seed, so both displays match.
+  let state = (window.softGaze?.seed ?? 1) >>> 0;
+  function random() {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  // Paints every point with color(x, y) -> [r, g, b], 0 to 255. The tiny noise
+  // added to each value hides the steps a smooth gradient would otherwise show.
+  function paint(color) {
+    const canvas = document.querySelector("canvas");
+    const w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+    const context = canvas.getContext("2d");
+    const image = context.createImageData(w, h), data = image.data;
+    for (let y = 0, i = 0; y < h; y++) {
+      for (let x = 0; x < w; x++, i += 4) {
+        const [r, g, b] = color(x - w / 2, y - h / 2, w, h);
+        const noise = random() + random() - 0.5;
+        data[i] = r + noise; data[i + 1] = g + noise; data[i + 2] = b + noise; data[i + 3] = 255;
+      }
+    }
+    context.putImageData(image, 0, 0);
+  }
+
+  const palettes = [
+    [[46, 70, 92], [70, 62, 98], [38, 84, 88]],   // blue, violet, teal
+    [[92, 66, 62], [86, 58, 82], [98, 80, 58]],   // clay, plum, ochre
+    [[50, 78, 62], [42, 72, 82], [76, 82, 56]],   // green, sea, olive
+  ];
+  const [base, second, third] = palettes[Math.floor(random() * palettes.length)];
+  const angle = random() * 2 * Math.PI, dx = Math.cos(angle), dy = Math.sin(angle);
+  paint((x, y, w, h) => {
+    const u = x / w, v = y / h;
+    const side = u * dx + v * dy;                       // from one edge to the other
+    const a = 1 / (1 + Math.exp(-5 * side));
+    const b = Math.exp(-((u + dy * 0.3) ** 2 + (v - dx * 0.3) ** 2) / 0.12) * 0.6;
+    return [0, 1, 2].map(i => (base[i] * (1 - a) + second[i] * a) * (1 - b) + third[i] * b);
+  });
+</script>
