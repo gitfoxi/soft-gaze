@@ -3,6 +3,7 @@
 Nothing in progress.
 
 Later:
+- [ ] Leave a "sitting" marker so agent-ping (~/projects/agent-ping) treats a sitting as present, not idle
 - [ ] Nudges from Claude cloud sessions, through a server in between
 - [ ] Try once more when another app takes the keyboard, before closing
 - [ ] Warn if another app uses the same hotkey
